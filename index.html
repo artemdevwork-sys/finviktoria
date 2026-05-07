@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FinVictoria | Облік особистих фінансів</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Дипломний вебзастосунок з обліку особистих фінансів</p>
+          <h1>FinVictoria</h1>
+          <p class="hero-text">
+            Вебзастосунок для обліку особистих фінансів, який допомагає
+            контролювати доходи, витрати, бюджетні ліміти та цілі накопичення в
+            одному інтерактивному середовищі.
+          </p>
+          <div class="hero-tags" aria-label="Основні можливості">
+            <span>Облік транзакцій</span>
+            <span>Аналітика бюджету</span>
+            <span>Фінансові цілі</span>
+          </div>
+          <div class="hero-actions">
+            <button class="ghost-button primary-action" id="exportButton" type="button">Експортувати дані</button>
+            <button class="ghost-button secondary-action" id="importButton" type="button">Імпортувати дані</button>
+            <input id="importFile" type="file" accept=".json" hidden />
+          </div>
+        </div>
+        <aside class="hero-panel">
+          <p class="panel-label">Концепція системи</p>
+          <h2>Зручний інструмент для щоденного фінансового планування</h2>
+          <p>
+            Рішення орієнтоване на користувача, який хоче вести власний бюджет,
+            бачити фінансовий результат місяця та швидко отримувати аналітичні
+            підказки для кращого управління коштами.
+          </p>
+          <div class="status-box" id="statusBox">
+            Дані зберігаються у браузері та можуть бути перенесені на інший
+            комп'ютер через експорт у JSON.
+          </div>
+        </aside>
+      </header>
+
+      <main class="dashboard">
+        <section class="summary-grid" id="summaryGrid"></section>
+
+        <section class="content-grid">
+          <article class="card form-card">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Додавання даних</p>
+                <h2>Нова фінансова операція</h2>
+              </div>
+            </div>
+
+            <form id="transactionForm" class="transaction-form">
+              <label>
+                Тип операції
+                <select name="type">
+                  <option value="income">Дохід</option>
+                  <option value="expense">Витрата</option>
+                </select>
+              </label>
+
+              <label>
+                Назва операції
+                <input name="title" type="text" placeholder="Наприклад, стипендія" required />
+              </label>
+
+              <label>
+                Категорія
+                <select name="category">
+                  <option value="Доходи">Доходи</option>
+                  <option value="Житло">Житло</option>
+                  <option value="Харчування">Харчування</option>
+                  <option value="Транспорт">Транспорт</option>
+                  <option value="Освіта">Освіта</option>
+                  <option value="Дозвілля">Дозвілля</option>
+                  <option value="Здоров'я">Здоров'я</option>
+                  <option value="Інше">Інше</option>
+                </select>
+              </label>
+
+              <label>
+                Сума, грн
+                <input name="amount" type="number" min="1" step="1" placeholder="1500" required />
+              </label>
+
+              <label>
+                Дата
+                <input name="date" type="date" required />
+              </label>
+
+              <label class="full-width">
+                Примітка
+                <textarea
+                  name="note"
+                  rows="3"
+                  placeholder="Короткий опис або коментар до операції"
+                ></textarea>
+              </label>
+
+              <button class="primary-button full-width" type="submit">Додати операцію</button>
+            </form>
+          </article>
+
+          <article class="card chart-card">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Аналітика</p>
+                <h2>Динаміка доходів і витрат</h2>
+              </div>
+            </div>
+            <div id="chartBars" class="chart-bars"></div>
+            <div class="chart-legend">
+              <span><i class="legend income"></i>Доходи</span>
+              <span><i class="legend expense"></i>Витрати</span>
+            </div>
+          </article>
+        </section>
+
+        <section class="content-grid secondary">
+          <article class="card transactions-card">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Журнал операцій</p>
+                <h2>Останні транзакції</h2>
+              </div>
+              <div class="toolbar-inline">
+                <label class="search-field">
+                  <span>Пошук</span>
+                  <input id="searchInput" type="text" placeholder="Назва, категорія або примітка" />
+                </label>
+                <div class="pill-group">
+                  <button class="filter-button active" data-filter="all" type="button">Усі</button>
+                  <button class="filter-button" data-filter="income" type="button">Доходи</button>
+                  <button class="filter-button" data-filter="expense" type="button">Витрати</button>
+                </div>
+              </div>
+            </div>
+            <div id="transactionsList" class="transactions-list"></div>
+          </article>
+
+          <div class="stack">
+            <article class="card budgets-card">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">Контроль лімітів</p>
+                  <h2>Бюджет за категоріями</h2>
+                </div>
+              </div>
+              <div id="budgetList" class="budget-list"></div>
+            </article>
+
+            <article class="card goals-card">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">Накопичення</p>
+                  <h2>Фінансові цілі</h2>
+                </div>
+              </div>
+              <form id="goalForm" class="goal-form">
+                <label>
+                  Назва цілі
+                  <input name="title" type="text" placeholder="Наприклад, новий телефон" required />
+                </label>
+                <label>
+                  Цільова сума, грн
+                  <input name="target" type="number" min="1" step="1" placeholder="10000" required />
+                </label>
+                <label>
+                  Вже накопичено, грн
+                  <input name="saved" type="number" min="0" step="1" placeholder="2500" required />
+                </label>
+                <label>
+                  Термін
+                  <input name="deadline" type="text" placeholder="Листопад 2026" required />
+                </label>
+                <button class="primary-button full-width" type="submit">Додати ціль</button>
+              </form>
+              <div id="goalsList" class="goals-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="content-grid secondary">
+          <article class="card insights-card">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Рекомендації</p>
+                <h2>Автоматичні висновки системи</h2>
+              </div>
+            </div>
+            <div id="insightsList" class="insights-list"></div>
+          </article>
+
+          <article class="card thesis-card">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Призначення</p>
+                <h2>Що демонструє цей прототип</h2>
+              </div>
+            </div>
+            <ul class="thesis-points">
+              <li>автоматизований облік особистих фінансових операцій;</li>
+              <li>візуальний контроль доходів, витрат та залишку коштів;</li>
+              <li>аналіз категорій бюджету та виявлення перевищення лімітів;</li>
+              <li>моніторинг прогресу фінансових цілей користувача;</li>
+              <li>збереження даних у браузері через LocalStorage.</li>
+            </ul>
+          </article>
+        </section>
+
+        <section class="content-grid secondary">
+          <article class="card share-card">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Демонстрація</p>
+                <h2>Як відкрити та передати застосунок</h2>
+              </div>
+            </div>
+            <div class="share-steps">
+              <p><strong>1. Експортувати дані.</strong> Збережи приклади транзакцій і цілей у файл JSON.</p>
+              <p><strong>2. Передати архів.</strong> Надішли папку `victoria-finance-app` або готовий ZIP-архів.</p>
+              <p><strong>3. Відкрити локально.</strong> На іншому комп'ютері достатньо відкрити `index.html` або `open-app.bat`.</p>
+              <p><strong>4. Імпортувати приклад.</strong> За потреби користувач може завантажити твій JSON і побачити ті самі дані.</p>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
